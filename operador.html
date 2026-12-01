@@ -2338,6 +2338,7 @@
           if (confirm("⏹️ ¿Deseás apagar el vivo de esta celebración y guardar el reporte en el historial?")) {
             guardarHistorialAlFinalizarVivo();
             db.ref(comunidadPath + '/estado_vivo').set(false);
+            db.ref(comunidadPath + '/oyentes_vivo').remove(); // 🧹 Vaciar la sala de oyentes
             db.ref(comunidadPath + '/proyeccion_vivo').set({
               modo: 'NEGRA',
               titulo: '',

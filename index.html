@@ -258,9 +258,17 @@
         const blockIdx = parseInt(d.bloque_actual) || -1;
         
         if (!d.estado_vivo) { 
+          // 🧹 Limpiar registro de presencia cuando la Misa no está en vivo
+          try {
+            const sessionKey = localStorage.getItem('web_session_id');
+            if (sessionKey) {
+              db.ref(path + '/oyentes_vivo/' + sessionKey).remove().catch(()=>{});
+            }
+          } catch(e) {}
+
           liveInd.classList.remove('active'); liveInd.innerText = "● TRANSMISIÓN INACTIVA";
           waitingDiv.style.display='block'; lyricsDiv.style.display='none'; 
-          waitTitle.innerText = "Te esperamos en la proxima celebración ⛪";
+          waitTitle.innerText = "Te esperamos en la próxima celebración ⛪";
           statusText.innerText = "Próximamente en vivo o transmisión finalizada ⏳";
           return; 
         }
