@@ -1361,7 +1361,10 @@
 
       title.style.textAlign = alignTitVal;
 
-      if (previewState.modo === 'BIENVENIDA') {
+      if (previewState.modo === 'NEGRA') {
+        title.style.display = 'none';
+        text.innerHTML = "<div style='color:#64748B; font-size:1.1rem; font-weight:bold; padding:20px; text-align:center;'>🖥️ [ Pantalla Negra ]</div>";
+      } else if (previewState.modo === 'BIENVENIDA') {
         text.style.fontFamily = fuenteBvnVal;
         text.style.color = colorBvnVal;
 
