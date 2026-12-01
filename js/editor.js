@@ -3491,7 +3491,7 @@ function renderPastoralImpactMetrics() {
                             </div>
                         </td>
                         <td style="padding:6px 10px; text-align:center; font-size:11px; color:#aaa; white-space:nowrap;">${capMisasDisplay} Misas</td>
-                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#2dd4bf; white-space:nowrap;">👥 ${capFielesDisplay} fieles ${capLive && capOyentesVivo > 0 ? `<span style="font-size:9px; color:#34d399;">(● ${capOyentesVivo} vivo)</span>` : ''}</td>
+                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#2dd4bf; white-space:nowrap;">👥 ${capFielesDisplay} fieles ${capLive && capOyentesVivo > 0 ? `<span style="font-size:9px; color:#34d399;">(● ${capOyentesVivo} en vivo)</span>` : ''}</td>
                         <td style="padding:6px 10px; text-align:center; font-size:11px; color:#94a3b8; white-space:nowrap;">${capMisasDisplay > 0 ? Math.round(capFielesDisplay / capMisasDisplay) : 0} promedio</td>
                         <td style="padding:6px 10px; text-align:center; white-space:nowrap;">${capLive ? '<span style="color:#34d399; font-size:10px;">🟢 EN VIVO</span>' : '<span style="color:#64748b; font-size:9px;">⚪</span>'}</td>
                     </tr>`;
