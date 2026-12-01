@@ -261,7 +261,7 @@
       <div id="top-listeners-badge" class="operator-badge" style="display:none; background:rgba(34,211,238,0.15); border-color:#0891B2; color:#22D3EE; font-weight:bold;">
         <span>👥</span> <span id="top-listeners-count">0 conectados</span>
       </div>
-      <div id="top-status-badge" class="status-badge-live idle">
+      <div id="top-status-badge" class="status-badge-live idle" onclick="toggleEstadoVivoOperator()" style="cursor:pointer;" title="Clic para encender o apagar la transmisión en vivo">
         <span id="top-status-dot" class="status-dot idle"></span>
         <span id="top-status-text">● EN ESPERA</span>
       </div>
@@ -314,7 +314,6 @@
               <button class="btn-command" style="background: #15803D; color: #FFF; border: 1px solid #22C55E;" onclick="abrirProyectorOBS()" title="Fondo Verde Chroma Fijo para OBS"><span class="material-symbols-outlined" style="font-size:16px;">videocam</span> OBS</button>
               <button class="btn-command btn-welcome" onclick="mostrarBienvenidaPreview()"><span class="material-symbols-outlined" style="font-size:16px;">church</span> Bienvenida</button>
               <button class="btn-command btn-transmit" onclick="enviarAlCañon()"><span class="material-symbols-outlined" style="font-size:16px;">sensors</span> Transmitir</button>
-              <button class="btn-command" style="background:#DC2626; color:#FFF; border:1px solid #EF4444;" onclick="finalizarMisaVivo()" title="Finalizar Misa y Guardar Historial"><span class="material-symbols-outlined" style="font-size:16px;">stop_circle</span> Finalizar Misa</button>
             </div>
           </div>
 
@@ -2259,19 +2258,31 @@
       });
     }
 
-    function finalizarMisaVivo() {
-      if (!confirm("⏹️ ¿Deseás finalizar la Misa en vivo y guardar el informe en el historial?")) return;
-
-      guardarHistorialAlFinalizarVivo();
-      db.ref(comunidadPath + '/estado_vivo').set(false);
-      db.ref(comunidadPath + '/proyeccion_vivo').set({
-        modo: 'NEGRA',
-        titulo: '',
-        bloqueTexto: '',
-        bloqueIndex: 0,
-        totalBloques: 0
+    function toggleEstadoVivoOperator() {
+      db.ref(comunidadPath + '/estado_vivo').once('value', snapshot => {
+        const isLive = snapshot.val() === true;
+        if (isLive) {
+          if (confirm("⏹️ ¿Deseás apagar el vivo de esta celebración y guardar el reporte en el historial?")) {
+            guardarHistorialAlFinalizarVivo();
+            db.ref(comunidadPath + '/estado_vivo').set(false);
+            db.ref(comunidadPath + '/proyeccion_vivo').set({
+              modo: 'NEGRA',
+              titulo: '',
+              bloqueTexto: '',
+              bloqueIndex: 0,
+              totalBloques: 0
+            });
+            mostrarToast("⏹️ Transmisión en vivo finalizada y guardada.");
+          }
+        } else {
+          if (confirm("🚀 ¿Deseás encender la transmisión en vivo para esta celebración?")) {
+            const nowStr = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            db.ref(comunidadPath + '/hora_inicio_vivo').set(nowStr);
+            db.ref(comunidadPath + '/estado_vivo').set(true);
+            mostrarToast("🟢 Transmisión en vivo iniciada.");
+          }
+        }
       });
-      mostrarToast("⏹️ Transmisión finalizada y guardada en el historial.");
     }
 
     let peakAudienciaLive = 0;
