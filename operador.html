@@ -1115,60 +1115,73 @@
       marcarSwatchActivo(document.getElementById('cfg-fondo').value);
     }
 
+    function aplicarConfiguracionEnInputs(cfg) {
+      if (!cfg) return;
+      if (cfg.fondo) {
+        document.getElementById('cfg-fondo').value = cfg.fondo;
+        marcarSwatchActivo(cfg.fondo);
+      }
+      if (cfg.fuenteParroquia) document.getElementById('cfg-fuente-parroquia').value = cfg.fuenteParroquia;
+      if (cfg.fuenteSubtitulo) document.getElementById('cfg-fuente-subtitulo').value = cfg.fuenteSubtitulo;
+      if (cfg.fuenteTitulo) document.getElementById('cfg-fuente-titulo').value = cfg.fuenteTitulo;
+      if (cfg.fuenteTexto) document.getElementById('cfg-fuente-texto').value = cfg.fuenteTexto;
+      if (cfg.fuenteBienvenida) document.getElementById('cfg-fuente-bienvenida').value = cfg.fuenteBienvenida;
+
+      if (cfg.tamano) document.getElementById('cfg-tamano').value = cfg.tamano;
+      if (cfg.tamanoTitulo) document.getElementById('cfg-tamano-titulo').value = cfg.tamanoTitulo;
+      if (cfg.tamanoParroquia) document.getElementById('cfg-tamano-parroquia').value = cfg.tamanoParroquia;
+      if (cfg.tamanoSubtitulo) document.getElementById('cfg-tamano-subtitulo').value = cfg.tamanoSubtitulo;
+      if (cfg.tamanoBienvenida) document.getElementById('cfg-tamano-bienvenida').value = cfg.tamanoBienvenida;
+
+      if (cfg.alignSubtitulo) document.getElementById('cfg-align-subtitulo').value = cfg.alignSubtitulo;
+      if (cfg.alignTitulo) document.getElementById('cfg-align-titulo').value = cfg.alignTitulo;
+      if (cfg.alignTexto) document.getElementById('cfg-align-texto').value = cfg.alignTexto;
+      if (cfg.alignBienvenida) document.getElementById('cfg-align-bienvenida').value = cfg.alignBienvenida;
+
+      if (cfg.posicionParroquia) document.getElementById('cfg-posicion-parroquia').value = cfg.posicionParroquia;
+      if (cfg.subtituloParroquia !== undefined) document.getElementById('cfg-subtitulo-parroquia').value = cfg.subtituloParroquia;
+
+      if (cfg.imagenFit) document.getElementById('cfg-img-fit').value = cfg.imagenFit;
+      if (cfg.imagenPosition) document.getElementById('cfg-img-position').value = cfg.imagenPosition;
+      if (cfg.imagenOverlay) document.getElementById('cfg-img-overlay').value = cfg.imagenOverlay;
+
+      if (cfg.transicion) document.getElementById('cfg-transicion').value = cfg.transicion;
+      if (cfg.velocidad) document.getElementById('cfg-velocidad').value = cfg.velocidad;
+      if (cfg.nombreParroquia) document.getElementById('cfg-nombre-parroquia').value = cfg.nombreParroquia;
+      if (cfg.bienvenidaMsg) document.getElementById('cfg-bienvenida-msg').value = cfg.bienvenidaMsg;
+
+      if (cfg.colorTitulo) document.getElementById('cfg-color-titulo').value = cfg.colorTitulo;
+      if (cfg.colorTexto) document.getElementById('cfg-color-texto').value = cfg.colorTexto;
+      if (cfg.colorParroquia) document.getElementById('cfg-color-parroquia').value = cfg.colorParroquia;
+      if (cfg.colorSubtitulo) document.getElementById('cfg-color-subtitulo').value = cfg.colorSubtitulo;
+      if (cfg.colorBienvenida) document.getElementById('cfg-color-bienvenida').value = cfg.colorBienvenida;
+
+      if (cfg.swatchesCustom) {
+        swatchesCustom = cfg.swatchesCustom;
+        renderCustomSwatches();
+      }
+      if (cfg.perfiles) {
+        perfilesCustom = cfg.perfiles;
+        renderPerfilesList();
+      }
+      if (cfg.imagenBg) customImageBg = cfg.imagenBg;
+
+      aplicarEstiloPreviewLocal(false);
+    }
+
+    // 🚀 Cargar al instante desde la memoria local del navegador (0ms)
+    try {
+      const localSavedCfg = localStorage.getItem('operador_cfg_' + comunidadPath);
+      if (localSavedCfg) {
+        aplicarConfiguracionEnInputs(JSON.parse(localSavedCfg));
+      }
+    } catch (e) {}
+
     // Cargar config y perfiles desde Firebase
     db.ref(comunidadPath + '/proyector_config').on('value', s => {
       const cfg = s.val();
       if (cfg) {
-        if (cfg.fondo) {
-          document.getElementById('cfg-fondo').value = cfg.fondo;
-          marcarSwatchActivo(cfg.fondo);
-        }
-        if (cfg.fuenteParroquia) document.getElementById('cfg-fuente-parroquia').value = cfg.fuenteParroquia;
-        if (cfg.fuenteSubtitulo) document.getElementById('cfg-fuente-subtitulo').value = cfg.fuenteSubtitulo;
-        if (cfg.fuenteTitulo) document.getElementById('cfg-fuente-titulo').value = cfg.fuenteTitulo;
-        if (cfg.fuenteTexto) document.getElementById('cfg-fuente-texto').value = cfg.fuenteTexto;
-        if (cfg.fuenteBienvenida) document.getElementById('cfg-fuente-bienvenida').value = cfg.fuenteBienvenida;
-
-        if (cfg.tamano) document.getElementById('cfg-tamano').value = cfg.tamano;
-        if (cfg.tamanoTitulo) document.getElementById('cfg-tamano-titulo').value = cfg.tamanoTitulo;
-        if (cfg.tamanoParroquia) document.getElementById('cfg-tamano-parroquia').value = cfg.tamanoParroquia;
-        if (cfg.tamanoSubtitulo) document.getElementById('cfg-tamano-subtitulo').value = cfg.tamanoSubtitulo;
-        if (cfg.tamanoBienvenida) document.getElementById('cfg-tamano-bienvenida').value = cfg.tamanoBienvenida;
-
-        if (cfg.alignSubtitulo) document.getElementById('cfg-align-subtitulo').value = cfg.alignSubtitulo;
-        if (cfg.alignTitulo) document.getElementById('cfg-align-titulo').value = cfg.alignTitulo;
-        if (cfg.alignTexto) document.getElementById('cfg-align-texto').value = cfg.alignTexto;
-        if (cfg.alignBienvenida) document.getElementById('cfg-align-bienvenida').value = cfg.alignBienvenida;
-
-        if (cfg.posicionParroquia) document.getElementById('cfg-posicion-parroquia').value = cfg.posicionParroquia;
-        if (cfg.subtituloParroquia !== undefined) document.getElementById('cfg-subtitulo-parroquia').value = cfg.subtituloParroquia;
-
-        if (cfg.imagenFit) document.getElementById('cfg-img-fit').value = cfg.imagenFit;
-        if (cfg.imagenPosition) document.getElementById('cfg-img-position').value = cfg.imagenPosition;
-        if (cfg.imagenOverlay) document.getElementById('cfg-img-overlay').value = cfg.imagenOverlay;
-
-        if (cfg.transicion) document.getElementById('cfg-transicion').value = cfg.transicion;
-        if (cfg.velocidad) document.getElementById('cfg-velocidad').value = cfg.velocidad;
-        if (cfg.nombreParroquia) document.getElementById('cfg-nombre-parroquia').value = cfg.nombreParroquia;
-        if (cfg.bienvenidaMsg) document.getElementById('cfg-bienvenida-msg').value = cfg.bienvenidaMsg;
-
-        if (cfg.colorTitulo) document.getElementById('cfg-color-titulo').value = cfg.colorTitulo;
-        if (cfg.colorTexto) document.getElementById('cfg-color-texto').value = cfg.colorTexto;
-        if (cfg.colorParroquia) document.getElementById('cfg-color-parroquia').value = cfg.colorParroquia;
-        if (cfg.colorSubtitulo) document.getElementById('cfg-color-subtitulo').value = cfg.colorSubtitulo;
-        if (cfg.colorBienvenida) document.getElementById('cfg-color-bienvenida').value = cfg.colorBienvenida;
-
-        if (cfg.swatchesCustom) {
-          swatchesCustom = cfg.swatchesCustom;
-          renderCustomSwatches();
-        }
-        if (cfg.perfiles) {
-          perfilesCustom = cfg.perfiles;
-          renderPerfilesList();
-        }
-        if (cfg.imagenBg) customImageBg = cfg.imagenBg;
-
-        aplicarEstiloPreviewLocal();
+        aplicarConfiguracionEnInputs(cfg);
       }
     });
 
@@ -1274,8 +1287,68 @@
       document.getElementById('chip-trans-val').innerText = `${transName} (${velName})`;
     }
 
+    let autoSaveTimer = null;
+
+    function autoGuardarConfiguracionLocal() {
+      try {
+        const activeImg = (galeriaFotos.length > 0 && fotoActivaIdx < galeriaFotos.length) ? galeriaFotos[fotoActivaIdx] : customImageBg;
+        const cfg = {
+          fondo: document.getElementById('cfg-fondo').value,
+          fuenteParroquia: document.getElementById('cfg-fuente-parroquia').value,
+          fuenteSubtitulo: document.getElementById('cfg-fuente-subtitulo').value,
+          fuenteTitulo: document.getElementById('cfg-fuente-titulo').value,
+          fuenteTexto: document.getElementById('cfg-fuente-texto').value,
+          fuenteBienvenida: document.getElementById('cfg-fuente-bienvenida').value,
+
+          tamano: document.getElementById('cfg-tamano').value,
+          tamanoTitulo: document.getElementById('cfg-tamano-titulo').value,
+          tamanoParroquia: document.getElementById('cfg-tamano-parroquia').value,
+          tamanoSubtitulo: document.getElementById('cfg-tamano-subtitulo').value,
+          tamanoBienvenida: document.getElementById('cfg-tamano-bienvenida').value,
+
+          alignSubtitulo: document.getElementById('cfg-align-subtitulo').value,
+          alignTitulo: document.getElementById('cfg-align-titulo').value,
+          alignTexto: document.getElementById('cfg-align-texto').value,
+          alignBienvenida: document.getElementById('cfg-align-bienvenida').value,
+
+          posicionParroquia: document.getElementById('cfg-posicion-parroquia').value,
+          subtituloParroquia: document.getElementById('cfg-subtitulo-parroquia').value.trim(),
+
+          imagenFit: document.getElementById('cfg-img-fit').value,
+          imagenPosition: document.getElementById('cfg-img-position').value,
+          imagenOverlay: document.getElementById('cfg-img-overlay').value,
+
+          transicion: document.getElementById('cfg-transicion').value,
+          velocidad: document.getElementById('cfg-velocidad').value,
+          nombreParroquia: document.getElementById('cfg-nombre-parroquia').value,
+          bienvenidaMsg: document.getElementById('cfg-bienvenida-msg').value,
+
+          colorTitulo: document.getElementById('cfg-color-titulo').value,
+          colorTexto: document.getElementById('cfg-color-texto').value,
+          colorParroquia: document.getElementById('cfg-color-parroquia').value,
+          colorBienvenida: document.getElementById('cfg-color-bienvenida').value,
+
+          swatchesCustom: swatchesCustom,
+          perfiles: perfilesCustom,
+          imagenBg: activeImg || ""
+        };
+
+        // Guardado inmediato en memoria local del navegador
+        localStorage.setItem('operador_cfg_' + comunidadPath, JSON.stringify(cfg));
+
+        // Auto-sincronización silenciosa con Firebase (Debounce 1.5s)
+        if (autoSaveTimer) clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          db.ref(comunidadPath + '/proyector_config').update(cfg).catch(() => {});
+        }, 1500);
+      } catch (e) {}
+    }
+
     // APLICAR ESTILO LOCALMENTE EN LA VISTA PREVIA (MONITOR 1)
-    function aplicarEstiloPreviewLocal() {
+    function aplicarEstiloPreviewLocal(triggerAutoSave = true) {
+      if (triggerAutoSave) {
+        autoGuardarConfiguracionLocal();
+      }
       const box = document.getElementById('preview-box');
       const text = document.getElementById('prev-texto');
       const title = document.getElementById('prev-titulo');
