@@ -3436,18 +3436,23 @@ function renderPastoralImpactMetrics() {
             const parrChk = document.querySelector(`input[name="rep-comm-filter-chk"][value="${commKey}"]`);
             const isParrChecked = parrChk ? parrChk.checked : true;
 
+            const isLive = c.estado_vivo === true || (c.proyeccion_vivo && c.proyeccion_vivo.modo && c.proyeccion_vivo.modo !== 'NEGRA');
+            const liveOyentes = (c.oyentes_vivo && typeof c.oyentes_vivo === 'object') ? Object.keys(c.oyentes_vivo).length : 0;
+
             const allHist = c.historial_transmisiones ? Object.values(c.historial_transmisiones) : [];
             const filteredHist = allHist.filter(h => (h.timestamp || 0) >= minTimestamp);
 
             let sumPicos = 0;
-            filteredHist.forEach(h => sumPicos += (h.audiencia_pico || 0));
+            filteredHist.forEach(h => sumPicos += (h.audiencia_pico || h.fieles_totales || 0));
+
+            const totalMisasComm = filteredHist.length + (isLive ? 1 : 0);
+            const totalFielesComm = sumPicos + (isLive ? liveOyentes : 0);
 
             if (isParrChecked) {
-                totalFielesGlobal += sumPicos;
-                totalMisasGlobal += filteredHist.length;
+                totalFielesGlobal += totalFielesComm;
+                totalMisasGlobal += totalMisasComm;
             }
 
-            const isLive = c.estado_vivo === true || (c.proyeccion_vivo && c.proyeccion_vivo.modo && c.proyeccion_vivo.modo !== 'NEGRA');
             const subNodosKeys = c.sub_nodos ? Object.keys(c.sub_nodos) : [];
             const hasSub = subNodosKeys.length > 0;
             const isExpanded = expandedReportAccordions.has(commKey);
@@ -3461,18 +3466,22 @@ function renderPastoralImpactMetrics() {
                     const capChk = document.querySelector(`input[name="rep-comm-filter-chk"][value="sub_${capKey}"]`);
                     const isCapChecked = capChk ? capChk.checked : true;
 
+                    const capLive = cap.estado_vivo === true;
+                    const capOyentesVivo = (cap.oyentes_vivo && typeof cap.oyentes_vivo === 'object') ? Object.keys(cap.oyentes_vivo).length : 0;
+
                     const capHist = cap.historial_transmisiones ? Object.values(cap.historial_transmisiones) : [];
                     const capFilteredHist = capHist.filter(h => (h.timestamp || 0) >= minTimestamp);
 
                     let capPicos = 0;
-                    capFilteredHist.forEach(h => capPicos += (h.audiencia_pico || 0));
+                    capFilteredHist.forEach(h => capPicos += (h.audiencia_pico || h.fieles_totales || 0));
+
+                    const capMisasDisplay = capFilteredHist.length + (capLive ? 1 : 0);
+                    const capFielesDisplay = capPicos + (capLive ? capOyentesVivo : 0);
 
                     if (isCapChecked) {
-                        totalFielesGlobal += capPicos;
-                        totalMisasGlobal += capFilteredHist.length;
+                        totalFielesGlobal += capFielesDisplay;
+                        totalMisasGlobal += capMisasDisplay;
                     }
-
-                    const capLive = cap.estado_vivo === true;
 
                     capillasRows += `<tr style="border-bottom:1px solid rgba(255,255,255,0.03); background:rgba(0,0,0,0.15);">
                         <td style="padding:6px 10px 6px 24px; font-size:11px; color:#cbd5e1;">
@@ -3481,10 +3490,10 @@ function renderPastoralImpactMetrics() {
                                 <span style="white-space:nowrap; color:#cbd5e1;">↳ ⛪ Capilla: ${cleanCapName}</span>
                             </div>
                         </td>
-                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#aaa; white-space:nowrap;">${capFilteredHist.length} Misas</td>
-                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#2dd4bf; white-space:nowrap;">👥 ${capPicos} fieles</td>
-                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#94a3b8; white-space:nowrap;">${capFilteredHist.length > 0 ? Math.round(capPicos / capFilteredHist.length) : 0} promedio</td>
-                        <td style="padding:6px 10px; text-align:center; white-space:nowrap;">${capLive ? '<span style="color:#34d399; font-size:10px;">🟢</span>' : '<span style="color:#64748b; font-size:9px;">⚪</span>'}</td>
+                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#aaa; white-space:nowrap;">${capMisasDisplay} Misas</td>
+                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#2dd4bf; white-space:nowrap;">👥 ${capFielesDisplay} fieles ${capLive && capOyentesVivo > 0 ? `<span style="font-size:9px; color:#34d399;">(● ${capOyentesVivo} vivo)</span>` : ''}</td>
+                        <td style="padding:6px 10px; text-align:center; font-size:11px; color:#94a3b8; white-space:nowrap;">${capMisasDisplay > 0 ? Math.round(capFielesDisplay / capMisasDisplay) : 0} promedio</td>
+                        <td style="padding:6px 10px; text-align:center; white-space:nowrap;">${capLive ? '<span style="color:#34d399; font-size:10px;">🟢 EN VIVO</span>' : '<span style="color:#64748b; font-size:9px;">⚪</span>'}</td>
                     </tr>`;
                 });
             }
