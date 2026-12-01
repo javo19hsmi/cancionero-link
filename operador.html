@@ -314,6 +314,7 @@
               <button class="btn-command" style="background: #15803D; color: #FFF; border: 1px solid #22C55E;" onclick="abrirProyectorOBS()" title="Fondo Verde Chroma Fijo para OBS"><span class="material-symbols-outlined" style="font-size:16px;">videocam</span> OBS</button>
               <button class="btn-command btn-welcome" onclick="mostrarBienvenidaPreview()"><span class="material-symbols-outlined" style="font-size:16px;">church</span> Bienvenida</button>
               <button class="btn-command btn-transmit" onclick="enviarAlCañon()"><span class="material-symbols-outlined" style="font-size:16px;">sensors</span> Transmitir</button>
+              <button class="btn-command" style="background:#DC2626; color:#FFF; border:1px solid #EF4444;" onclick="finalizarMisaVivo()" title="Finalizar Misa y Guardar Historial"><span class="material-symbols-outlined" style="font-size:16px;">stop_circle</span> Finalizar Misa</button>
             </div>
           </div>
 
@@ -2205,18 +2206,11 @@
 
       const activeImg = (galeriaFotos.length > 0 && fotoActivaIdx < galeriaFotos.length) ? galeriaFotos[fotoActivaIdx] : customImageBg;
 
-      const isLiveNow = previewState.modo !== 'NEGRA';
-
-      // Si apaga el vivo (Pantalla Negra), guardar el historial de la Misa
-      if (!isLiveNow) {
-        guardarHistorialAlFinalizarVivo();
-      } else {
-        // Al iniciar la Misa, guardar la hora de inicio si no existe
-        db.ref(comunidadPath + '/hora_inicio_vivo').transaction(cur => cur || new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
-      }
+      // Al transmitir, mantener o activar la señal del vivo y registrar hora inicio
+      db.ref(comunidadPath + '/hora_inicio_vivo').transaction(cur => cur || new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}));
+      db.ref(comunidadPath + '/estado_vivo').set(true);
 
       mostrarToast("📡 Transmitiendo al Cañón...");
-      db.ref(comunidadPath + '/estado_vivo').set(isLiveNow);
       db.ref(comunidadPath + '/proyeccion_vivo').set({
         modo: previewState.modo,
         titulo: previewState.titulo,
@@ -2263,6 +2257,21 @@
       .catch(err => {
         mostrarToast("❌ Error al transmitir: " + err.message, true);
       });
+    }
+
+    function finalizarMisaVivo() {
+      if (!confirm("⏹️ ¿Deseás finalizar la Misa en vivo y guardar el informe en el historial?")) return;
+
+      guardarHistorialAlFinalizarVivo();
+      db.ref(comunidadPath + '/estado_vivo').set(false);
+      db.ref(comunidadPath + '/proyeccion_vivo').set({
+        modo: 'NEGRA',
+        titulo: '',
+        bloqueTexto: '',
+        bloqueIndex: 0,
+        totalBloques: 0
+      });
+      mostrarToast("⏹️ Transmisión finalizada y guardada en el historial.");
     }
 
     let peakAudienciaLive = 0;
