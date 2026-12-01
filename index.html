@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cancionero Parroquial 🕊️</title>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <style>
     :root { 
@@ -179,12 +180,25 @@
           sessionKey = 'web_qr_' + Date.now() + Math.random().toString(36).substr(2, 6);
           localStorage.setItem('web_session_id', sessionKey);
         }
-        const presenceRef = db.ref(path + '/oyentes_vivo/' + sessionKey);
-        presenceRef.set({
-          tipo: 'web_qr',
-          timestamp: firebase.database.ServerValue.TIMESTAMP
-        });
-        presenceRef.onDisconnect().remove();
+
+        const registrarPresenciaWeb = () => {
+          const presenceRef = db.ref(path + '/oyentes_vivo/' + sessionKey);
+          presenceRef.set({
+            tipo: 'web_qr',
+            timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
+          presenceRef.onDisconnect().remove();
+        };
+
+        if (firebase.auth) {
+          firebase.auth().signInAnonymously().then(() => {
+            registrarPresenciaWeb();
+          }).catch(() => {
+            registrarPresenciaWeb();
+          });
+        } else {
+          registrarPresenciaWeb();
+        }
       } catch (e) {}
 
       // 🎨 Sincronizar color primario litúrgico de la Parroquia en vivo
