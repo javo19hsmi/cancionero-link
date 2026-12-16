@@ -1091,7 +1091,8 @@ async function saveBorrador() {
   try { 
     await db.ref(`canciones_borrador/${currentSong.id}`).update(upd); 
     hasUnsavedChanges = false;
-    alert("✅ Cambios guardados en Borrador."); 
+    logAuditoriaWeb("EDICIÓN CANCIÓN WEB", `Modificados acordes/letra de "${currentSong.title || currentSong.id}"`, "global");
+    alert("✅ Cambios guardados en Borrador.");
   } catch (e) { 
     alert("Error al guardar."); 
   } 
@@ -1148,7 +1149,8 @@ async function executePublish() {
     if (snap.exists()) {
       await db.ref('canciones_base').set(snap.val()); 
       await db.ref('version').set(versionToPublish); 
-      
+      logAuditoriaWeb("PUBLICAR CANCIONERO WEB", `Publicado cancionero completo v${versionToPublish} en línea`, "global");
+
       // Cerramos el modal recién ahora que ya se guardó con éxito
       closePublishDialog(); 
       
