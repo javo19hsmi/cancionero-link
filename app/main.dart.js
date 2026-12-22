@@ -75069,7 +75069,7 @@ r=A.io(s,0,s.length,B.b1,!1)
 q=a.gEP().h(0,"canciones")
 if(q==null)q=""
 p=A.io(q,0,q.length,B.b1,!1)
-if(p.length!==0){o=B.h.jB(p,A.a_("[,%2C]",!1,!1,!1,!1))
+if(p.length!==0){o=B.h.jB(p,A.a_(",|%2C",!1,!1,!1,!1))
 o=new A.Z(o,new A.aNa(),A.a2(o).i("Z<1,r>")).y0(0,new A.aNb())
 n=A.O(o,o.$ti.i("z.E"))
 if(l.d.length===0){A.db().$1("\u23f3 Cancionero cargando... re-intentando link en 1s")
