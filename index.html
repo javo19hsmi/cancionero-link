@@ -90,6 +90,7 @@
       </div>
     </div>
     <div class="download-group">
+      <a id="btn-open-pwa" href="https://javo19hsmi.github.io/cancionero-link/app/" class="btn-download" style="background-color:#8B5CF6; display:none;">🚀 Abrir e Importar Misa en App Web (iOS / PC)</a>
       <a href="https://drive.google.com/file/d/1Ueg7P2rlZxYpF8E_CJ3qn0_KLJE3ru9c/view?usp=drive_link" target="_blank" class="btn-download">🤖 Descargar App Android (APK)</a>
       <a href="https://javo19hsmi.github.io/cancionero-link/app/" target="_blank" class="btn-download btn-ios">🍎 Instalar App Web iOS / PWA</a>
     </div>
@@ -126,6 +127,14 @@
 
           document.getElementById('comm-name').innerText = nombreMisa;
           document.getElementById('waiting-title').innerText = "Lista de Canciones 🎶";
+
+          // 🚀 Configurar el botón para importar en la App Web PWA (/app/)
+          const pwaTargetUrl = `app/#/misa?nombre=${encodeURIComponent(nombreMisa)}&canciones=${encodeURIComponent(idsCanciones || '')}`;
+          const openPwaBtn = document.getElementById('btn-open-pwa');
+          if (openPwaBtn) {
+            openPwaBtn.href = pwaTargetUrl;
+            openPwaBtn.style.display = 'flex';
+          }
 
           if (idsCanciones) {
             const listaIds = idsCanciones.split(',').filter(id => id.trim().length > 0);
