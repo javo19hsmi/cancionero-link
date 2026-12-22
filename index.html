@@ -101,37 +101,72 @@
     
     // Nota: db y auth son inicializados con credenciales por js/firebase-config.js
 
-    const hash = decodeURIComponent(window.location.hash.substring(1));
-    if (hash) {
-      // 1. SI ES UN LINK PARA ABRIR LA APP CON UNA MISA (cancionero-pst://)
-      if (hash.startsWith('cancionero-pst://')) {
-        // Intentamos disparar el esquema para que abra la app en el celular
-        window.location.href = hash;
+    let rawHash = window.location.hash.substring(1);
+    if (rawHash) {
+      let hash = rawHash;
+      try {
+        hash = decodeURIComponent(rawHash);
+      } catch (e) {}
 
-        // Opcional: Si querés que la web también extraiga la información 
-        // de la URL (como los nombres y las canciones) para mostrarlas en pantalla:
+      // 1. SI ES UN LINK PARA ABRIR LA APP CON UNA MISA (cancionero-pst://)
+      if (hash.startsWith('cancionero-pst://') || hash.includes('cancionero-pst://')) {
+        const cleanHash = hash.substring(hash.indexOf('cancionero-pst://'));
+        try {
+          window.location.href = cleanHash;
+        } catch (_) {}
+
         try {
           document.getElementById('loader').style.display = 'none';
           document.getElementById('main-view').style.display = 'block';
-          
-          // Extraemos los parámetros de la URL interna (ej: nombre y lista de canciones)
-          const urlObj = new URL(hash.replace('cancionero-pst://', 'http://dummy/'));
+
+          const dummyUrl = cleanHash.replace('cancionero-pst://', 'http://dummy/');
+          const urlObj = new URL(dummyUrl);
           const nombreMisa = urlObj.searchParams.get('nombre') || "Misa Compartida";
           const idsCanciones = urlObj.searchParams.get('canciones');
 
           document.getElementById('comm-name').innerText = nombreMisa;
-          document.getElementById('waiting-title').innerText = "Lista de Canciones de la Misa 🎶";
-          
+          document.getElementById('waiting-title').innerText = "Lista de Canciones 🎶";
+
           if (idsCanciones) {
-            const listaIds = idsCanciones.split(',');
-            document.getElementById('status-text').innerText = `Contiene ${listaIds.length} elementos asignados.`;
-            // Acá podrías cargar y listar las canciones en la web si lo deseas
+            const listaIds = idsCanciones.split(',').filter(id => id.trim().length > 0);
+            document.getElementById('status-text').innerText = `${listaIds.length} canciones asignadas a esta celebración.`;
+
+            const lyricsDiv = document.getElementById('lyrics-display');
+            lyricsDiv.style.display = 'block';
+            lyricsDiv.innerHTML = '<p style="color:#888; text-align:center;">Cargando canciones...</p>';
+
+            let itemsHtml = `<h3 style="color:var(--primary-light); margin-bottom:12px;">🎵 ${nombreMisa}</h3><ol style="padding-left:20px; line-height:1.8;">`;
+            let loadedCount = 0;
+            const songTitles = new Array(listaIds.length);
+
+            listaIds.forEach((id, index) => {
+              db.ref(`canciones_base/${id}`).once('value', snapshot => {
+                if (snapshot.exists() && snapshot.val().title) {
+                  songTitles[index] = snapshot.val().title;
+                } else {
+                  songTitles[index] = `Canción #${id}`;
+                }
+                loadedCount++;
+                if (loadedCount === listaIds.length) {
+                  itemsHtml += songTitles.map(t => `<li style="margin-bottom:8px; font-size:1.05rem; font-weight:600;">${t}</li>`).join('');
+                  itemsHtml += '</ol>';
+                  lyricsDiv.innerHTML = itemsHtml;
+                }
+              }).catch(() => {
+                songTitles[index] = `Canción #${id}`;
+                loadedCount++;
+                if (loadedCount === listaIds.length) {
+                  itemsHtml += songTitles.map(t => `<li style="margin-bottom:8px; font-size:1.05rem; font-weight:600;">${t}</li>`).join('');
+                  itemsHtml += '</ol>';
+                  lyricsDiv.innerHTML = itemsHtml;
+                }
+              });
+            });
           }
         } catch (e) {
           console.error("Error al procesar el deep link en la web", e);
         }
-
-      } 
+      }
       // 2. SI ES UN LINK DE MODO VIVO (path=...)
       else {
         let path = "";
