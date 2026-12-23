@@ -29,7 +29,7 @@ const RESOURCES = {"assets/AssetManifest.bin": "4633246cf02cb394e6cd626abe6eb0b4
 "favicon.png": "b2b69e11518496a576d20eb7c1b353da",
 "firebase-messaging-sw.js": "7447742ae4a98ab936f74c0745beb83a",
 "flutter.js": "888483df48293866f9f41d3d9274a779",
-"flutter_bootstrap.js": "a12ec87579b7fd422be394d9d0470003",
+"flutter_bootstrap.js": "804812d549b5b7945d894ae8038fdbb8",
 "icons/Icon-192.png": "97d32a17deae9993a03f034c4e92a000",
 "icons/Icon-512.png": "97d32a17deae9993a03f034c4e92a000",
 "icons/Icon-maskable-192.png": "97d32a17deae9993a03f034c4e92a000",
