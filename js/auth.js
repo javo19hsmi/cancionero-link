@@ -38,12 +38,11 @@ auth.onAuthStateChanged(async user => {
       let authorizedCommunities = []; 
       
       for (const [id, p] of Object.entries(perms)) {
-        if (p.musica || p.admin) canS = true; 
-        if (p.guiones || p.admin) canG = true; 
+        if (p.guiones || p.admin) canG = true;
         if (p.oraciones || p.admin) canP = true; // Detecta si tiene acceso a oraciones en este nodo
         
-        // Ahora evalúa si tiene anuncios, oraciones, guiones O admin para cargar la comunidad
-        if (p.anuncios || p.oraciones || p.guiones || p.admin) {
+        // Evalúa si tiene anuncios, música líder, oraciones, guiones O admin para cargar la comunidad
+        if (p.anuncios || p.musica_lider || p.oraciones || p.guiones || p.admin) {
             canA = true;
             let path = p.ruta_base ? p.ruta_base : `comunidades/${id}`;
             
