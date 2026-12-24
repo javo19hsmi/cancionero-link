@@ -91,20 +91,13 @@ function initApp() {
     });
   }
 
-   db.ref('canciones_borrador').on('value', s => {  
-    if (s.exists()) {  
-      allSongs = Object.values(s.val()).sort((a,b) => a.title.localeCompare(b.title));  
-      populateSongFilters(); // 🚀 Actualiza los desplegables con los datos nuevos
-      filterSongs();  
-    }  
-  });
-   
-  // Escucha cambios de versión y borradores en tiempo real desde Firebase Realtime Database
-  db.ref('version').on('value', s => { globalVer = String(s.val() || "0"); });
-  db.ref('canciones_borrador').on('value', s => { 
+  // Escucha versión y carga canciones borrador desde Firebase
+  db.ref('version').once('value', s => { globalVer = String(s.val() || "0"); });
+  db.ref('canciones_borrador').once('value', s => {
     if (s.exists()) { 
       allSongs = Object.values(s.val()).sort((a,b) => a.title.localeCompare(b.title)); 
-      filterSongs(); 
+      populateSongFilters();
+      filterSongs();
     } 
   });
   
@@ -1936,8 +1929,8 @@ function loadPrayersModule(communities, role) {
             toggleLocalDestinationVisibility();
         });
 
-        // Carga en tiempo real de todas las locales del sistema para el super_admin
-        db.ref('comunidades').on('value', snap => {
+        // Carga bajo demanda de todas las locales del sistema para el super_admin
+        db.ref('comunidades').once('value', snap => {
             const comps = snap.val() || {};
             Object.keys(comps).forEach(cId => {
                 const com = comps[cId];
@@ -1961,11 +1954,11 @@ function loadPrayersModule(communities, role) {
     }
 
     // 3. 🛡️ CARGAS GLOBALES OBLIGATORIAS (Oficiales y Públicas)
-    db.ref('oraciones_oficiales').on('value', snap => {
+    db.ref('oraciones_oficiales').once('value', snap => {
         if (snap.exists()) procesarNodos(snap.val(), 'oficial', 'Sistema', 'oraciones_oficiales');
     });
     
-    db.ref('oraciones_publicas').on('value', snap => {
+    db.ref('oraciones_publicas').once('value', snap => {
         if (snap.exists()) procesarNodos(snap.val(), 'publica', 'Galería', 'oraciones_publicas');
     });
 
