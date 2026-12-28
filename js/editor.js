@@ -1083,6 +1083,20 @@ async function saveBorrador() {
   
   try { 
     await db.ref(`canciones_borrador/${currentSong.id}`).update(upd); 
+
+    // 🚀 ACTUALIZACIÓN INMEDIATA DE MEMORIA LOCAL (Sin requerir F5 ni gasto extra en Firebase)
+    if (currentSong && currentSong.id) {
+      Object.assign(currentSong, upd);
+      const idx = allSongs.findIndex(s => s.id === currentSong.id);
+      if (idx !== -1) {
+        allSongs[idx] = { ...allSongs[idx], ...upd };
+      } else {
+        allSongs.push({ ...currentSong });
+      }
+      populateSongFilters();
+      filterSongs();
+    }
+
     hasUnsavedChanges = false;
     logAuditoriaWeb("EDICIÓN CANCIÓN WEB", `Modificados acordes/letra de "${currentSong.title || currentSong.id}"`, "global");
     alert("✅ Cambios guardados en Borrador.");
