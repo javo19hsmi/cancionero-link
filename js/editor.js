@@ -4616,7 +4616,8 @@ function sendWebNotifPush() {
     }
 
     const targetStr = selectedTargets.join(',');
-    const userEmail = (typeof currentUserEmail !== 'undefined') ? currentUserEmail : 'admin_web';
+    const activeUser = firebase.auth().currentUser;
+    const userEmail = (activeUser && activeUser.email) ? activeUser.email : ((typeof currentUserEmail !== 'undefined' && currentUserEmail) ? currentUserEmail : 'admin_web');
 
     const notifObj = {
         titulo: title,
@@ -4626,7 +4627,7 @@ function sendWebNotifPush() {
         comunidad_target: targetStr,
         comunidad_id: targetStr,
         sender_email: userEmail,
-        sender_nombre: (typeof currentUserEmail !== 'undefined' ? currentUserEmail.split('@')[0] : 'Admin Web'),
+        sender_nombre: userEmail.split('@')[0],
         programada: isSched,
         enviada: false,
         vistas: 0,
@@ -4656,7 +4657,8 @@ function sendWebNotifPush() {
 
 function logAuditoriaWeb(accion, detalle, comunidadId) {
     try {
-        const userEmail = (typeof currentUserEmail !== 'undefined' && currentUserEmail) ? currentUserEmail : 'admin_web';
+        const activeUser = firebase.auth().currentUser;
+        const userEmail = (activeUser && activeUser.email) ? activeUser.email : ((typeof currentUserEmail !== 'undefined' && currentUserEmail) ? currentUserEmail : 'admin_web');
         const logData = {
             timestamp: firebase.database.ServerValue.TIMESTAMP,
             usuario_email: userEmail,
